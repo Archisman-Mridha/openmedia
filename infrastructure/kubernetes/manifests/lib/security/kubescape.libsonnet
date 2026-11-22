@@ -1,6 +1,5 @@
 local Tanka = import 'github.com/grafana/jsonnet-libs/tanka-util/main.libsonnet',
       Helm = Tanka.helm.new(std.thisFile);
-local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libsonnet';
 local Utils = import './utils.libsonnet';
 
 local app = 'kubescape';
@@ -12,7 +11,7 @@ local app = 'kubescape';
 // runtime threat detection.
 function(clusterName) {
   kubescape: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     operator: Helm.template('kubescape-operator', Utils.chartsDir('kubescape-operator', std.thisFile), {
       version: '1.40.2',

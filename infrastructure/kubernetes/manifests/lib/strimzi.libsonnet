@@ -1,9 +1,5 @@
-// We'll be shifting to Redpanda. So, I'm not wasting any time behind trying to enable any sort of
-// metrics.
-
 local Tanka = import 'github.com/grafana/jsonnet-libs/tanka-util/main.libsonnet',
       Helm = Tanka.helm.new(std.thisFile);
-local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libsonnet';
 local Utils = import './utils.libsonnet';
 
 local app = 'strimzi';
@@ -206,19 +202,21 @@ local newCluster = function(
 // Strimzi simplifies the process of running Apache Kafka within a Kubernetes cluster.
 {
   strimzi: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     // Strimzi uses the Cluster Operator to deploy and manage clusters.
     // The Cluster Operator can deploy the Entity Operator, which runs the Topic Operator and User
     // Operator in a single pod.
     clusterOperator: Helm.template(app, Utils.chartsDir('strimzi-kafka-operator', std.thisFile), {
-      version: '0.35.0',
+      version: '1.3.1',
 
       namespace: app,
       createNamespace: false,
 
       values: {
         replicas: 2,
+        watchAnyNamespace: true,
+        generateNetworkPolicy: false,
       },
     }),
   }),

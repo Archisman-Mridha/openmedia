@@ -3,7 +3,6 @@
 
 local Tanka = import 'github.com/grafana/jsonnet-libs/tanka-util/main.libsonnet',
       Helm = Tanka.helm.new(std.thisFile);
-local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libsonnet';
 local CloudNativePG = import './cloudnative-pg.libsonnet';
 local Dragonfly = import './dragonfly.libsonnet';
 local Utils = import './utils.libsonnet';
@@ -38,7 +37,7 @@ local dragonflyCluster = Dragonfly.newCluster(app, app);
 // DockerHub, since it'll help us not hit the rate-limit imposed by DockerHub.
 {
   harbor: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     installation: Helm.template(app, Utils.chartsDir(app, std.thisFile), {
       version: '1.19.1',

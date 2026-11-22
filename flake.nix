@@ -84,6 +84,7 @@
                   jsonnet-bundler
                   kubeseal
                   karmor
+                  tilt
 
                   golangci-lint
                   sqlfluff

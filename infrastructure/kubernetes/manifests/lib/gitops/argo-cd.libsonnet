@@ -17,7 +17,7 @@ local metricsAndServiceMonitorEnabled = {
 // Argo CD is a declarative, GitOps continuous delivery tool for Kubernetes.
 function(sourceRepo) {
   argoCD: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     installation: Helm.template(app, Utils.chartsDir(app, std.thisFile), {
       version: '9.5.19',

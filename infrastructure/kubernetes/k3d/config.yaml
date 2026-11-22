@@ -23,10 +23,10 @@ registries:
     mirrors:
       "*":
         endpoint:
-          - http://0.0.0.0:5000
+          - http://development.openmedia:5000
 
 servers: 1
-agents: 3
+agents: 1
 
 kubeAPI:
   hostIP: "0.0.0.0"
@@ -44,7 +44,10 @@ options:
         nodeFilters:
           - server:*
 
-      # Disable Flannel (CNI), Traefik (Ingress controller) and metrics-server.
+      # Disable Kube Proxy, Flannel (CNI), Traefik (Ingress controller) and metrics-server.
+      - arg: "--disable-kube-proxy"
+        nodeFilters:
+          - server:*
       - arg: "--flannel-backend=none"
         nodeFilters:
           - server:*

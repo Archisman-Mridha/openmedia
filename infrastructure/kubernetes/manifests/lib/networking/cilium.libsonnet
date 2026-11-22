@@ -1,24 +1,24 @@
 local Tanka = import 'github.com/grafana/jsonnet-libs/tanka-util/main.libsonnet',
       Helm = Tanka.helm.new(std.thisFile);
-local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libsonnet';
 local Utils = import './utils.libsonnet';
 
 local app = 'cilium';
 
-function(k8sServiceHost) {
+function(k8sServiceHost, k8sServicePort=6443) {
   cilium: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     installation: Helm.template(app, Utils.chartsDir(app, std.thisFile), {
-      version: '1.19.4',
+      version: '1.19.11',
 
       namespace: app,
       createNamespace: false,
 
       values: {
         kubeProxyReplacement: true,
+        cgroup: { autoMount: { enabled: false }, hostRoot: '/sys/fs/cgroup' },
         k8sServiceHost: k8sServiceHost,
-        k8sServicePort: 6443,
+        k8sServicePort: k8sServicePort,
 
         /*
           The Maglev consistent hashing algorithm for backend selection during load-balancing
@@ -63,6 +63,7 @@ function(k8sServiceHost) {
               daemon must be run to distribute the routes.
         */
         routingMode: 'native',
+        autoDirectNodeRoutes: true,
 
         // The CIDR in which native routing can be performed. The pod CIDR must be a subset of this.
         ipv4NativeRoutingCIDR: '10.0.0.0/8',
@@ -161,7 +162,10 @@ function(k8sServiceHost) {
         // Enable metrics for Cilium Agent.
         prometheus: {
           enabled: true,
-          serviceMonitor: { enabled: true },
+          serviceMonitor: {
+            enabled: true,
+            trustCRDsExist: true,
+          },
         },
 
         // Enable metrics for Cilium Operator.

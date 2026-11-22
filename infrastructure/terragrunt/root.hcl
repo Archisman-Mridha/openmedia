@@ -12,7 +12,14 @@
   To create state resources automatically, Terragrunt supports a different block for managing the
   backend configuration: the remote_state block.
 */
-// remote_state { }
+remote_state {
+  backend = "local"
+
+  generate = {
+    path      = "backend.tf"
+    if_exists = "overwrite_terragrunt"
+  }
+}
 
 generate "providers" {
   path      = "providers.tf"

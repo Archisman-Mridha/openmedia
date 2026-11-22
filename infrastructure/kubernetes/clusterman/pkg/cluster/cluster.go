@@ -11,27 +11,28 @@ import (
 // Represents a Kubernetes cluster.
 type Cluster struct {
 	// Context of this cluster in the ClusterMan owned kubeconfig file.
-	context string
+	kubeconfigContext string
 
-	cachedClient client.Client
+	// Client to the Kubernetes cluster.
+	client client.Client
 }
 
-func New(context string) *Cluster {
+func New(kubeconfigContext string) *Cluster {
 	return &Cluster{
-		context: context,
+		kubeconfigContext: kubeconfigContext,
 	}
 }
 
+// Returns the client to the Kubernetes cluster.
 func (c *Cluster) Client(ctx context.Context) (client.Client, error) {
-	// When we have cached the client, use it.
-	if c.cachedClient != nil {
-		return c.cachedClient, nil
+	if c.client != nil {
+		return c.client, nil
 	}
 
 	// Load the cluster's kubeconfig.
 	clientConfig, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(
 		clientcmd.NewDefaultClientConfigLoadingRules(),
-		&clientcmd.ConfigOverrides{CurrentContext: c.context},
+		&clientcmd.ConfigOverrides{CurrentContext: c.kubeconfigContext},
 	).ClientConfig()
 	if err != nil {
 		return nil, oops.Wrapf(err, "Failed loading kubeconfig")
@@ -42,8 +43,7 @@ func (c *Cluster) Client(ctx context.Context) (client.Client, error) {
 		return nil, oops.Wrapf(err, "Failed creating Kubernetes client")
 	}
 
-	// Cache the client.
-	c.cachedClient = client
+	c.client = client
 
 	return client, nil
 }

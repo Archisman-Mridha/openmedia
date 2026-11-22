@@ -20,8 +20,8 @@ local app = 'crossplane';
   desired state, the control plane automatically corrects the drift.
 */
 {
-  crossplane: {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+  crossplane: Utils.withAppLabel(app, {
+    namespace: Utils.newNamespace(app),
 
     installation: Helm.template(app, Utils.chartsDir(app, std.thisFile), {
       version: '2.3.4',
@@ -58,7 +58,7 @@ local app = 'crossplane';
 
     // A modern React-based dashboard for managing and monitoring Crossplane resources in
     // Kubernetes. Visualize, search, and manage your infrastructure-as-code with ease.
-    crossview: Utils.withAppLabel(app, {
+    crossview: {
       installation: Helm.template('crossview', Utils.chartsDir('crossview', std.thisFile), {
         version: '3.9.0-rc.4',
 
@@ -80,6 +80,6 @@ local app = 'crossplane';
           database: { enabled: false },
         },
       }),
-    }),
-  },
+    },
+  }),
 }

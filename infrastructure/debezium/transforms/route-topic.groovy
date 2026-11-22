@@ -2,8 +2,13 @@
 if (topic == "events.public.followships")
   return "events.followships"
 
-// Otherwise, it should go to the topic dedicated to the operation type for the tale.
-def operation = [c: "created", u: "edited", d: "deleted"][value.op]
+/*
+  Otherwise, it should go to the topic dedicated to the operation type for the tale.
+
+  NOTE : Here r corresponds to the READ event emmitted when Debezium takes an initial snapshot of
+         the database.
+*/
+def operation = [c: "created", r: "created", u: "edited", d: "deleted"][value.op]
 if (operation)
   return topic.replace("events.public.", "events.") + "." + operation
 

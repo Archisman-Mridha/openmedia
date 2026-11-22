@@ -15,18 +15,8 @@ dependency "irsa_discovery_store" {
   }
 }
 
-dependency "openobserve_stream_store" {
-  config_path = "../openobserve-stream-store"
-
-  mock_outputs_allowed_terraform_commands = ["plan", "validate"]
-  mock_outputs = {
-    arn = "arn:aws:s3:::openobserve-stream-store-staging-openmedia"
-  }
-}
-
 inputs = {
   environment = values.environment
 
-  oidc_issuer_host             = dependency.irsa_discovery_store.outputs.regional_domain_name
-  openobserve_stream_store_arn = dependency.openobserve_stream_store.outputs.arn
+  oidc_issuer_host = dependency.irsa_discovery_store.outputs.regional_domain_name
 }

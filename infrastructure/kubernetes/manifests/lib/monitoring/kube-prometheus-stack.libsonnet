@@ -1,6 +1,5 @@
 local Tanka = import 'github.com/grafana/jsonnet-libs/tanka-util/main.libsonnet',
       Helm = Tanka.helm.new(std.thisFile);
-local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libsonnet';
 local Utils = import '../utils.libsonnet';
 
 local app = 'kube-prometheus-stack';
@@ -11,7 +10,7 @@ local app = 'kube-prometheus-stack';
   // easy to operate end-to-end Kubernetes cluster monitoring with Prometheus using the Prometheus
   // Operator.
   kubePrometheusStack: Utils.withAppLabel(app, {
-    namespace: Kubernetes.core.v1.namespace.new(app),
+    namespace: Utils.newNamespace(app),
 
     installation: Helm.template(app, Utils.chartsDir(app, std.thisFile), {
       version: '86.1.0',

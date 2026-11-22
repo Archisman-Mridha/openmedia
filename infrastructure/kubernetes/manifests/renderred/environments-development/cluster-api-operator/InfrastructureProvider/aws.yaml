@@ -1,0 +1,11 @@
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: InfrastructureProvider
+metadata:
+  labels:
+    app.tanka.grafana.com: cluster-api-operator
+  name: aws
+  namespace: cluster-api-operator
+spec:
+  configSecret:
+    name: aws-credentials
+  version: v2.1.4

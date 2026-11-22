@@ -4,7 +4,7 @@ local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libso
 local Utils = import './utils.libsonnet';
 
 local newCluster = function(clusterName, namespace)
-  Helm.template(clusterName, Utils.chartsDir('meilisearch', std.thisFile), {
+  Utils.withNamespace(namespace, Helm.template(clusterName, Utils.chartsDir('meilisearch', std.thisFile), {
     version: '0.35.0',
 
     namespace: namespace,
@@ -34,6 +34,6 @@ local newCluster = function(clusterName, namespace)
         namespace: namespace,
       },
     },
-  });
+  }));
 
 { newCluster:: newCluster }
