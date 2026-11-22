@@ -4,19 +4,23 @@ local Kubernetes = import 'github.com/jsonnet-libs/k8s-libsonnet/1.32/main.libso
 {
   // Returns a new namespace, with a label so that mTLS enabled for the pods in that namespace.
   newNamespace(name)::
-    Kubernetes.core.v1.namespace.new(name)
-    + Kubernetes.core.v1.namespace.metadata.withLabels({ 'io.cilium/mtls-enabled': 'true' }),
+    Kubernetes.core.v1.namespace.new(name) + {
+      metadata+: {
+        labels+: {
+          'io.cilium/mtls-enabled': 'true',
+        },
+      },
+    },
 
+  // For any of the given resources, if a namespace isn't already specified, then uses the given
+  // namespace for it.
+  // Namespaces are going to be applied to cluster-wide resources as well, but that's harmless.
   withNamespace(namespace, resources)::
-    local clusterScopedKinds = ['ClusterRole', 'ClusterRoleBinding', 'CustomResourceDefinition'];
-
-    std.mapWithKey(
-      function(_, resource)
-        if std.member(clusterScopedKinds, resource.kind) || std.objectHas(resource.metadata, 'namespace')
-        then resource
-        else resource + { metadata+: { namespace: namespace } },
-      resources
-    ),
+    Tanka.k8s.patchKubernetesObjects(resources, {
+      metadata+: {
+        namespace: if 'namespace' in super then super.namespace else namespace,
+      },
+    }),
 
   // Returns the path to the given Helm Chart, relative to the calling file.
   chartsDir(app, thisFile)::
